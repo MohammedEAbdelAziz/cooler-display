@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ID-COOLING Display Driver</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="background-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    <header class="header glass-panel">
+      <h1>ID-COOLING <span>FROZN</span></h1>
+      <div class="power-toggle">
+        <label class="switch">
+          <input type="checkbox" id="power-switch" checked>
+          <span class="slider round"></span>
+        </label>
+        <span class="power-label">Display ON</span>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="left-column">
+        <div class="widget preview-widget glass-panel">
+          <h2>Live Preview</h2>
+          <div class="cooler-mockup">
+            <div class="cooler-ring">
+              <div class="digital-display">
+                <span id="preview-value">--</span>
+              </div>
+            </div>
+            <div class="preview-label" id="preview-label">CPU Temp</div>
+          </div>
+        </div>
+
+        <div class="widget controls-widget glass-panel">
+          <h2>Mapping Settings</h2>
+          
+          <div id="admin-warning" class="hidden" style="margin-bottom: 15px; padding: 10px; background: rgba(255, 60, 60, 0.2); border: 1px solid red; border-radius: 8px; color: #ff8888; font-size: 0.85rem;">
+            ⚠️ CPU Temp requires Administrator privileges or LibreHardwareMonitor running.
+          </div>
+
+          <div class="control-group">
+            <label for="metric-select">Active Metric</label>
+            <select id="metric-select">
+              <option value="cpu_temp">CPU Temperature (°C)</option>
+              <option value="gpu_temp">GPU Temperature (°C)</option>
+              <option value="cpu_load">CPU Load (%)</option>
+              <option value="gpu_load">GPU Usage (%)</option>
+              <option value="gpu_freq">GPU Frequency (GHz)</option>
+              <option value="ram_load">RAM Usage (%)</option>
+              <option value="custom_anim">Custom Animation Sequence</option>
+              <option value="static:">Custom Static Value</option>
+              <option value="raw:">Experimental Raw Hex Mode</option>
+              <option value="full_raw:">Full 64-Byte Packet Control</option>
+            </select>
+          </div>
+
+          <div class="control-group hidden" id="full-raw-group">
+            <label>Packet Builder (Hex Bytes)</label>
+            <div style="display: flex; gap: 4px; overflow-x: auto; padding-bottom: 8px;">
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B0(Head)</label>
+                 <input type="text" id="raw-b0" value="0x55" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B1(Head)</label>
+                 <input type="text" id="raw-b1" value="0xBB" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B2(Len)</label>
+                 <input type="text" id="raw-b2" value="0x02" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B3(Flag)</label>
+                 <input type="text" id="raw-b3" value="0x01" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B4(High)</label>
+                 <input type="text" id="raw-b4" value="0x00" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B5(Low)</label>
+                 <input type="text" id="raw-b5" value="0x2D" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B6(Chk)</label>
+                 <input type="text" id="raw-b6" value="0x3E" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+               <div style="flex: 1; text-align: center;">
+                 <label style="font-size: 0.65rem; opacity: 0.7;">B7(Extra)</label>
+                 <input type="text" id="raw-b7" value="0x00" style="width: 100%; text-align: center; padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 0.8rem;">
+               </div>
+            </div>
+            <button id="calc-checksum-btn" class="save-btn" style="width: 100%; margin-top: 8px;">Auto-Fix Checksum</button>
+            <small style="opacity: 0.6; display: block; margin-top: 4px; font-size: 0.75rem;">Only the bytes you supply will be sent (padded to 64 bytes). The checksum must mathematically match Length!</small>
+          </div>
+
+          <div class="control-group hidden" id="raw-value-group">
+            <label for="raw-value">Raw Hex Bytes (e.g. 0x08, 0x08)</label>
+            <input type="text" id="raw-value" value="0x08, 0x08">
+          </div>
+
+          <div class="control-group" id="anim-sequence-group" style="display: none;">
+            <label for="anim-sequence">Animation Frames (comma separated)</label>
+            <input type="text" id="anim-sequence" value="0, 25, 50, 75, 99" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-family: var(--font-main);">
+          </div>
+
+          <div class="control-group">
+            <label for="packet-select">Hardware Packet Flag (Byte 3)</label>
+            <input type="number" id="packet-select" min="0" max="255" value="1" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-family: var(--font-main);">
+            <small style="opacity: 0.6; display: block; margin-top: 4px; font-size: 0.8rem;">Change this from 0-255 to find the flag that disables the 'C symbol.</small>
+          </div>
+
+          <div class="control-group hidden" id="static-value-group">
+            <label for="static-value">Custom Value (0-99)</label>
+            <input type="number" id="static-value" min="0" max="99" value="88">
+          </div>
+
+          <div class="control-group">
+            <label for="interval-slider">Update Interval (<span id="interval-display">1000</span> ms)</label>
+            <input type="range" id="interval-slider" min="250" max="5000" step="50" value="1000">
+          </div>
+
+          <div class="control-group">
+            <button id="save-btn" class="save-btn">Save Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="widget metrics-widget glass-panel">
+          <h2>System Dashboard</h2>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-title">CPU Temp</div>
+              <div class="metric-value"><span id="val-cpu-temp">--</span><span class="unit">°C</span></div>
+              <div class="metric-bar"><div class="fill" id="bar-cpu-temp" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">GPU Temp</div>
+              <div class="metric-value"><span id="val-gpu-temp">--</span><span class="unit">°C</span></div>
+              <div class="metric-bar"><div class="fill" id="bar-gpu-temp" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">CPU Load</div>
+              <div class="metric-value"><span id="val-cpu-load">--</span><span class="unit">%</span></div>
+              <div class="metric-bar"><div class="fill" id="bar-cpu-load" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">GPU Load</div>
+              <div class="metric-value"><span id="val-gpu-load">--</span><span class="unit">%</span></div>
+              <div class="metric-bar"><div class="fill" id="bar-gpu-load" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">RAM Usage</div>
+              <div class="metric-value"><span id="val-ram-load">--</span><span class="unit">%</span></div>
+              <div class="metric-bar"><div class="fill" id="bar-ram-load" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">CPU Freq</div>
+              <div class="metric-value"><span id="val-cpu-freq">--</span><span class="unit">GHz</span></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">GPU Freq</div>
+              <div class="metric-value"><span id="val-gpu-freq">--</span><span class="unit">GHz</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
